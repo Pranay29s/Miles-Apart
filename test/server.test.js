@@ -31,7 +31,7 @@ test('health check answers ok', async () => {
 
 test('game list includes every game', async () => {
   const games = await (await fetch(`${base}/api/games`)).json();
-  for (const id of ['connect4', 'blackjack', 'poker', 'rummy']) assert.ok(games.some((g) => g.id === id), id);
+  for (const id of ['connect4', 'blackjack', 'poker', 'rummy', 'rummy10']) assert.ok(games.some((g) => g.id === id), id);
 });
 
 test('creating a room returns a code that can be looked up', async () => {

@@ -20,6 +20,7 @@ const modules = [
   require('./blackjack'),
   require('./poker'),
   require('./rummy'),
+  require('./rummy10'),
 ];
 
 const byId = new Map(modules.map((g) => [g.id, g]));
