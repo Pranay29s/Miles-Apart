@@ -29,9 +29,9 @@ test('health check answers ok', async () => {
   assert.strictEqual(await res.text(), 'ok');
 });
 
-test('game list includes Connect Four', async () => {
+test('game list includes every game', async () => {
   const games = await (await fetch(`${base}/api/games`)).json();
-  assert.ok(games.some((g) => g.id === 'connect4'));
+  for (const id of ['connect4', 'blackjack', 'poker', 'rummy']) assert.ok(games.some((g) => g.id === id), id);
 });
 
 test('creating a room returns a code that can be looked up', async () => {

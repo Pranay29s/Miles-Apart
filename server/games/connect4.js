@@ -66,6 +66,32 @@ module.exports = {
     };
   },
 
+  // Bot: win if it can, block the opponent's win, avoid setting up the opponent, prefer the middle.
+  bot(state, botId) {
+    const idx = state.players.findIndex((p) => p.id === botId);
+    if (idx === -1 || idx !== state.turn || state.winner !== null || state.draw) return null;
+    const open = [3, 2, 4, 1, 5, 0, 6].filter((c) => state.board[c].indexOf(0) !== -1);
+    const winsAt = (board, col, who) => {
+      const row = board[col].indexOf(0);
+      if (row === -1) return false;
+      const b = board.map((c) => c.slice());
+      b[col][row] = who;
+      return Boolean(findWin(b, col, row));
+    };
+    const me = idx + 1;
+    const them = 2 - idx;
+    for (const c of open) if (winsAt(state.board, c, me)) return { col: c };
+    for (const c of open) if (winsAt(state.board, c, them)) return { col: c };
+    const safe = open.filter((c) => {
+      const b = state.board.map((x) => x.slice());
+      b[c][b[c].indexOf(0)] = me;
+      return !winsAt(b, c, them);
+    });
+    const choices = safe.length ? safe : open;
+    // Mostly the most central safe column, sometimes a random one so games differ.
+    return { col: Math.random() < 0.7 ? choices[0] : choices[Math.floor(Math.random() * choices.length)] };
+  },
+
   isOver(state) {
     if (state.winner !== null) {
       const w = state.players[state.winner];
