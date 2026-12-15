@@ -16,6 +16,8 @@ export function el(tag, attrs = {}, ...children) {
   return node;
 }
 
+const MODES = { coop: 'Together', versus: 'Versus', house: 'Vs dealer' };
+
 export function gameCard(game, { onClick, disabledReason } = {}) {
   const players = game.minPlayers === game.maxPlayers
     ? `${game.minPlayers} players`
@@ -24,8 +26,9 @@ export function gameCard(game, { onClick, disabledReason } = {}) {
     el('strong', {}, game.name),
     el('span', { class: 'muted' }, game.description || ''),
     el('span', { class: 'tags' },
-      el('span', { class: 'tag' }, game.mode === 'coop' ? 'Together' : 'Versus'),
-      el('span', { class: 'tag' }, players)));
+      el('span', { class: 'tag' }, MODES[game.mode] || 'Versus'),
+      el('span', { class: 'tag' }, players),
+      game.bots ? el('span', { class: 'tag', title: 'You can add bot players' }, '🤖 Bots') : null));
   if (onClick) card.addEventListener('click', () => onClick(game));
   return card;
 }

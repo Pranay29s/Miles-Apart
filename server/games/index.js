@@ -12,16 +12,21 @@
 //   action(state, playerId, a)  -> { state } or { error: 'message' }
 //   view(state, playerId)       -> what this player is allowed to see (optional, defaults to state)
 //   isOver(state)               -> falsy, or { winners: [playerId...], message } (optional)
+//   bot(view, botId)            -> the action a bot player takes now, or null (optional; needed
+//                                  for bots to play this game). It gets the same view a person would.
 // }
 const modules = [
   require('./connect4'),
+  require('./blackjack'),
+  require('./poker'),
+  require('./rummy'),
 ];
 
 const byId = new Map(modules.map((g) => [g.id, g]));
 
 function list() {
-  return modules.map(({ id, name, description, mode, minPlayers, maxPlayers }) => ({
-    id, name, description, mode, minPlayers, maxPlayers,
+  return modules.map(({ id, name, description, mode, minPlayers, maxPlayers, bot }) => ({
+    id, name, description, mode, minPlayers, maxPlayers, bots: typeof bot === 'function',
   }));
 }
 

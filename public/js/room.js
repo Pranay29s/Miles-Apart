@@ -100,19 +100,23 @@ socket.on('room:update', (r) => {
 });
 
 function renderPlayers() {
-  $('players').replaceChildren(...room.players.map((p) => el('li', { class: p.connected ? '' : 'away' },
+  $('players').replaceChildren(...room.players.map((p) => el('li', { class: `${p.connected ? '' : 'away'}${p.bot ? ' bot' : ''}` },
     el('span', { class: 'dot' }),
     el('span', {}, p.name),
     p.id === me ? el('span', { class: 'tag' }, 'you') : null,
     p.id === room.hostId ? el('span', { class: 'tag host' }, 'host') : null,
+    p.bot ? el('span', { class: 'tag' }, 'bot') : null,
+    p.bot && isHost() ? el('button', { class: 'remove-bot', title: `Remove ${p.name}`, onclick: () => removeBot(p.id) }, '×') : null,
   )));
+  $('add-bot').hidden = !isHost();
+  $('add-bot').disabled = room.players.length >= 8;
   const online = room.players.filter((p) => p.connected).length;
   $('invite').classList.toggle('compact', online > 1);
 }
 
 function renderLobby() {
   $('host-note').textContent = isHost()
-    ? 'You are the host. Pick a game to start it for everyone.'
+    ? 'You are the host. Pick a game to start it for everyone. Need more players? Add a bot.'
     : `Waiting for ${playerName(room.hostId)} (host) to pick a game.`;
   const online = room.players.filter((p) => p.connected).length;
   const cards = catalog.map((g) => {
@@ -120,10 +124,21 @@ function renderLobby() {
     if (!isHost()) reason = 'Only the host can start a game';
     else if (online < g.minPlayers) reason = `Needs at least ${g.minPlayers} players`;
     else if (online > g.maxPlayers) reason = `At most ${g.maxPlayers} players`;
+    else if (!g.bots && room.players.some((p) => p.bot && p.connected)) reason = 'Bots cannot play this game yet';
     return gameCard(g, { onClick: startGame, disabledReason: reason });
   });
   $('picker').replaceChildren(...(cards.length ? cards : [emptyGames()]));
 }
+
+async function removeBot(botId) {
+  const res = await send('bot:remove', { botId });
+  if (res.error) toast(res.error);
+}
+
+$('add-bot').addEventListener('click', async () => {
+  const res = await send('bot:add', {});
+  if (res.error) toast(res.error);
+});
 
 async function startGame(game) {
   const res = await send('game:start', { gameId: game.id });
