@@ -1,0 +1,103 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Build Docker image
+        run: docker build -t game-hub:ci .
+
+  deploy:
+    name: Deploy to AWS EC2
+    needs: test
+    # Runs only on main, and only once the AWS server is set up (repo variable DEPLOY_ENABLED=true).
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: https://${{ vars.DOMAIN }}
+    env:
+      DOMAIN: ${{ vars.DOMAIN }}
+      EC2_HOST: ${{ secrets.EC2_HOST }}
+      EC2_USER: ${{ secrets.EC2_USER }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set image name
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ github.sha }}
+
+      - name: Set up SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
+
+      - name: Copy deploy files to the server
+        run: |
+          ssh -i ~/.ssh/deploy_key "$EC2_USER@$EC2_HOST" 'mkdir -p ~/game-hub'
+          scp -i ~/.ssh/deploy_key deploy/docker-compose.yml deploy/Caddyfile "$EC2_USER@$EC2_HOST:~/game-hub/"
+
+      - name: Start the new version
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ssh -i ~/.ssh/deploy_key "$EC2_USER@$EC2_HOST" \
+            "IMAGE='$IMAGE:${{ github.sha }}' DOMAIN='$DOMAIN' GHCR_TOKEN='$GHCR_TOKEN' ACTOR='${{ github.actor }}' bash -s" <<'SCRIPT'
+          set -euo pipefail
+          cd ~/game-hub
+          printf 'IMAGE=%s\nDOMAIN=%s\n' "$IMAGE" "$DOMAIN" > .env
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+          docker compose pull
+          docker compose up -d --remove-orphans
+          docker logout ghcr.io
+          docker image prune -f
+          SCRIPT
+
+      - name: Check the site is up
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS "https://$DOMAIN/healthz"; then echo; echo "Live at https://$DOMAIN"; exit 0; fi
+            sleep 5
+          done
+          echo "Site did not answer at https://$DOMAIN/healthz" >&2
+          exit 1

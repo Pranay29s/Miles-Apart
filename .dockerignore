@@ -1,0 +1,8 @@
+node_modules
+.git
+.github
+deploy
+test
+*.md
+.DS_Store
+.env

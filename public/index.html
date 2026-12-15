@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Game Hub</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <main class="home">
+    <header class="hero">
+      <div class="logo">🎲</div>
+      <h1>Game Hub</h1>
+      <p class="tagline">Play with someone anywhere. Make a room, send the link, play together.</p>
+    </header>
+
+    <section class="card start">
+      <label for="name">Your name</label>
+      <input id="name" maxlength="20" placeholder="e.g. Pranay" autocomplete="nickname">
+      <button id="create" class="primary big">Create a room</button>
+      <div class="divider"><span>or join one</span></div>
+      <form id="join" class="row">
+        <input id="code" maxlength="5" placeholder="Room code" autocomplete="off" spellcheck="false">
+        <button type="submit">Join</button>
+      </form>
+      <p id="error" class="error" hidden></p>
+    </section>
+
+    <section class="games-section">
+      <h2>Games</h2>
+      <div id="games" class="games"></div>
+    </section>
+  </main>
+  <script type="module" src="/js/home.js"></script>
+</body>
+</html>

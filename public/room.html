@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Room · Game Hub</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="/" class="brand">🎲 Game Hub</a>
+    <div class="room-info">
+      <span class="muted">Room</span> <strong id="room-code">-----</strong>
+      <button id="copy-link" class="small">Copy invite link</button>
+    </div>
+    <span id="conn" class="conn">Connecting…</span>
+  </header>
+
+  <main class="room" id="room" hidden>
+    <section class="stage card">
+      <div id="lobby">
+        <div class="invite" id="invite">
+          <h2>Invite a friend</h2>
+          <p class="muted">Send them this link. They can be on any Wi-Fi or mobile data.</p>
+          <div class="row">
+            <input id="invite-link" readonly>
+            <button id="copy-link-2" class="primary">Copy</button>
+            <button id="share" hidden>Share…</button>
+          </div>
+        </div>
+        <h2>Pick a game</h2>
+        <p id="host-note" class="muted"></p>
+        <div id="picker" class="games"></div>
+      </div>
+      <div id="game" hidden>
+        <div class="game-bar">
+          <h2 id="game-title"></h2>
+          <button id="stop-game" class="small" hidden>Back to lobby</button>
+        </div>
+        <div id="game-result" class="result" hidden>
+          <span id="game-result-text"></span>
+          <button id="play-again" class="small primary" hidden>Play again</button>
+          <span id="play-again-wait" class="muted small-text" hidden>Waiting for the host to start a rematch…</span>
+        </div>
+        <div id="game-root"></div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="card">
+        <h3>Players</h3>
+        <ul id="players" class="players"></ul>
+        <button id="rename" class="small link">Change my name</button>
+      </section>
+      <section class="card chat">
+        <h3>Chat</h3>
+        <div id="messages" class="messages"></div>
+        <form id="chat-form" class="row">
+          <input id="chat-input" maxlength="500" placeholder="Say something…" autocomplete="off">
+          <button type="submit">Send</button>
+        </form>
+      </section>
+    </aside>
+  </main>
+
+  <div id="name-dialog" class="overlay" hidden>
+    <form class="card dialog" id="name-form">
+      <h2>What should we call you?</h2>
+      <input id="name-input" maxlength="20" placeholder="Your name" autocomplete="nickname" required>
+      <button type="submit" class="primary">Join room</button>
+    </form>
+  </div>
+
+  <div id="fatal" class="overlay" hidden>
+    <div class="card dialog">
+      <h2 id="fatal-text">Something went wrong</h2>
+      <a href="/" class="button primary">Go home</a>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/js/room.js"></script>
+</body>
+</html>

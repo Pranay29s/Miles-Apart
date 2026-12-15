@@ -1,0 +1,32 @@
+# Runs on the AWS server. The GitHub Actions deploy job copies this folder there,
+# writes a .env file with IMAGE and DOMAIN, and runs `docker compose up -d`.
+services:
+  app:
+    image: ${IMAGE:?set IMAGE in .env}
+    restart: unless-stopped
+    init: true
+    environment:
+      PORT: "3000"
+      NODE_ENV: production
+
+  # Caddy is the front door: it gets a free HTTPS certificate from Let's Encrypt
+  # automatically and forwards traffic (including WebSockets) to the app.
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
+volumes:
+  caddy_data:
+  caddy_config:
