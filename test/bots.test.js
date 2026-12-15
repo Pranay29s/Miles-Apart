@@ -25,7 +25,7 @@ function playOut(mod, n) {
   throw new Error(`${mod.id} did not finish`);
 }
 
-for (const [id, n] of [['connect4', 2], ['blackjack', 4], ['poker', 2], ['poker', 5], ['rummy', 2], ['rummy', 4]]) {
+for (const [id, n] of [['connect4', 2], ['blackjack', 4], ['poker', 2], ['poker', 5], ['rummy', 2], ['rummy', 4], ['rummy10', 2], ['rummy10', 4], ['rummy10', 6]]) {
   test(`bots can finish a game of ${id} with ${n} players`, () => {
     const mod = games.get(id);
     const { state, result } = playOut(mod, n);

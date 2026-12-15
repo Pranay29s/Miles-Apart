@@ -13,7 +13,8 @@ Games plug in one at a time (see "Adding a game").
 | Connect Four | 2 | Versus. Red goes first; on a rematch the other player starts. Click a column or press 1-7. |
 | Blackjack | 1-7 | Against a bot dealer. 1000 chips each, 10 rounds, most chips wins. Hit, stand or double down; blackjack pays 3 to 2; dealer stands on 17. |
 | Texas Hold'em | 2-8 | No-limit poker with side pots. 1000 chips each, blinds 10/20 doubling every 10 hands. Last player with chips wins. |
-| Rummy | 2-6 | 13-card Rummy with two decks, printed jokers and a random wild rank. Needs two sequences, one of them pure, to declare. Your hand is grouped for you automatically. |
+| Rummy (13 cards) | 2-6 | 13-card Rummy with two decks, printed jokers and a random wild rank. Needs two sequences, one of them pure, to declare. Your hand is grouped for you automatically. |
+| Rummy (10 cards) | 2-6 | Classic Rummy with one deck: 10 cards each for 2 players, 7 for 3-4, 6 for 5-6. Lay down sets and runs, add cards to any meld on the table, first to empty their hand wins the points left in other hands. |
 
 ### Bots
 

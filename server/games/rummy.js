@@ -159,7 +159,7 @@ function distinct(cards) {
 
 module.exports = {
   id: 'rummy',
-  name: 'Rummy',
+  name: 'Rummy (13 cards)',
   description: '13-card Rummy with jokers. Group your cards into sequences and sets, then declare.',
   mode: 'versus',
   minPlayers: 2,

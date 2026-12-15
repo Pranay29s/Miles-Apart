@@ -218,3 +218,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
   .pcard.small { --w: 36px; }
   .seats { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 }
+
+/* Rummy (10 cards) */
+.r10-melds { display: flex; flex-direction: column; gap: .4rem; }
+.meld.drop-target { cursor: pointer; border-color: #ffd23f; box-shadow: 0 0 0 2px rgba(255,210,63,.35); }
