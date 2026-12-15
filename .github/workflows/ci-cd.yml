@@ -70,7 +70,16 @@ jobs:
           mkdir -p ~/.ssh
           echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
+          # Wait up to ~2 minutes for the server's SSH port (it may still be booting).
+          for i in $(seq 1 12); do
+            if ssh-keyscan -T 10 -H "$EC2_HOST" >> ~/.ssh/known_hosts 2>/dev/null && [ -s ~/.ssh/known_hosts ]; then
+              exit 0
+            fi
+            echo "Waiting for SSH on the server (try $i of 12)..."
+            sleep 10
+          done
+          echo "::error::Can't reach SSH (port 22) on EC2_HOST. Check the instance is running, the Elastic IP is associated, and its security group allows SSH (port 22) from anywhere."
+          exit 1
 
       - name: Copy deploy files to the server
         run: |
